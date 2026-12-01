@@ -1,0 +1,51 @@
+<Window x:Class="MatrixApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Обработка матрицы"
+        Height="550" Width="800"
+        WindowStartupLocation="CenterScreen">
+
+    <StackPanel Margin="20">
+
+        <TextBlock Text="Обработка матрицы"
+                   FontSize="24"
+                   FontWeight="Bold"/>
+
+        <TextBlock Text="Количество строк"/>
+        <TextBox x:Name="RowsBox" Text="5"/>
+
+        <TextBlock Text="Количество столбцов"/>
+        <TextBox x:Name="ColumnsBox" Text="5"/>
+
+        <CheckBox x:Name="OptimizedBox"
+                  Content="Использовать оптимизацию"
+                  Margin="0,10"/>
+
+        <Button Content="Обработать матрицу"
+                Click="Process_Click"
+                Height="35" Margin="0,5"/>
+
+        <Button Content="Тест производительности"
+                Click="Benchmark_Click"
+                Height="35" Margin="0,5"/>
+
+        <TextBlock Text="Исходная матрица"/>
+        <TextBox x:Name="OriginalBox"
+                 Height="100"
+                 IsReadOnly="True"
+                 FontFamily="Consolas"
+                 VerticalScrollBarVisibility="Auto"
+                 HorizontalScrollBarVisibility="Auto"/>
+
+        <TextBlock Text="Результирующая матрица"/>
+        <TextBox x:Name="ResultBox"
+                 Height="100"
+                 IsReadOnly="True"
+                 FontFamily="Consolas"
+                 VerticalScrollBarVisibility="Auto"
+                 HorizontalScrollBarVisibility="Auto"/>
+
+        <TextBlock x:Name="TimeText" Margin="0,10"/>
+
+    </StackPanel>
+</Window>
