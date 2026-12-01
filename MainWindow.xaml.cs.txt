@@ -1,0 +1,240 @@
+using System;
+using System.Diagnostics;
+using System.Text;
+using System.Windows;
+
+namespace MatrixApp
+{
+    public partial class MainWindow : Window
+    {
+        private readonly Random random = new Random();
+
+        public MainWindow()
+        {
+            InitializeComponent();
+        }
+
+        // Генерация матрицы
+        private int[,] GenerateMatrix(int rows, int columns)
+        {
+            int[,] matrix = new int[rows, columns];
+
+            for (int i = 0; i < rows; i++)
+                for (int j = 0; j < columns; j++)
+                    matrix[i, j] = random.Next(2, 99);
+
+            // Размещаем минимум и максимум
+            // в разных столбцах
+            int maxColumn = random.Next(columns);
+            int minColumn = (maxColumn + 1) % columns;
+
+            matrix[random.Next(rows), maxColumn] = 99;
+            matrix[random.Next(rows), minColumn] = 1;
+
+            return matrix;
+        }
+
+        // Первоначальный алгоритм
+        public static int[,] DoubleColumn(int[,] matrix)
+        {
+            int rows = matrix.GetLength(0);
+            int cols = matrix.GetLength(1);
+
+            int[,] result = (int[,])matrix.Clone();
+
+            int max = matrix[0, 0];
+            int min = matrix[0, 0];
+
+            int maxColumn = 0;
+            int minColumn = 0;
+
+            // Поиск максимального элемента
+            for (int i = 0; i < rows; i++)
+                for (int j = 0; j < cols; j++)
+                    if (matrix[i, j] > max)
+                    {
+                        max = matrix[i, j];
+                        maxColumn = j;
+                    }
+
+            // Поиск минимального элемента
+            for (int i = 0; i < rows; i++)
+                for (int j = 0; j < cols; j++)
+                    if (matrix[i, j] < min)
+                    {
+                        min = matrix[i, j];
+                        minColumn = j;
+                    }
+
+            // Копирование столбца
+            for (int i = 0; i < rows; i++)
+                result[i, minColumn] =
+                    matrix[i, maxColumn];
+
+            return result;
+        }
+
+        // Оптимизированный алгоритм
+        public static int[,] DoubleColumnOptimized(
+            int[,] matrix)
+        {
+            int rows = matrix.GetLength(0);
+            int cols = matrix.GetLength(1);
+
+            int[,] result = (int[,])matrix.Clone();
+
+            int max = matrix[0, 0];
+            int min = matrix[0, 0];
+
+            int maxColumn = 0;
+            int minColumn = 0;
+
+            // Поиск минимума и максимума
+            // за один проход
+            for (int i = 0; i < rows; i++)
+                for (int j = 0; j < cols; j++)
+                {
+                    int value = matrix[i, j];
+
+                    if (value > max)
+                    {
+                        max = value;
+                        maxColumn = j;
+                    }
+
+                    if (value < min)
+                    {
+                        min = value;
+                        minColumn = j;
+                    }
+                }
+
+            for (int i = 0; i < rows; i++)
+                result[i, minColumn] =
+                    matrix[i, maxColumn];
+
+            return result;
+        }
+
+        // Первоначальное формирование строки
+        private string MatrixToString(int[,] matrix)
+        {
+            string text = "";
+
+            for (int i = 0; i < matrix.GetLength(0); i++)
+            {
+                for (int j = 0;
+                     j < matrix.GetLength(1); j++)
+                {
+                    text += matrix[i, j] + "\t";
+                }
+
+                text += "\n";
+            }
+
+            return text;
+        }
+
+        // Оптимизированное формирование строки
+        private string MatrixToStringOptimized(
+            int[,] matrix)
+        {
+            StringBuilder sb = new StringBuilder();
+
+            for (int i = 0; i < matrix.GetLength(0); i++)
+            {
+                for (int j = 0;
+                     j < matrix.GetLength(1); j++)
+                {
+                    sb.Append(matrix[i, j]);
+                    sb.Append('\t');
+                }
+
+                sb.AppendLine();
+            }
+
+            return sb.ToString();
+        }
+
+        private void Process_Click(
+            object sender, RoutedEventArgs e)
+        {
+            if (!int.TryParse(RowsBox.Text, out int rows)
+                || !int.TryParse(ColumnsBox.Text, out int cols)
+                || rows < 1 || cols < 2
+                || rows > 100 || cols > 100)
+            {
+                MessageBox.Show(
+                    "Введите от 1 до 100 строк " +
+                    "и от 2 до 100 столбцов.");
+                return;
+            }
+
+            int[,] matrix = GenerateMatrix(rows, cols);
+
+            bool optimized =
+                OptimizedBox.IsChecked == true;
+
+            Stopwatch sw = Stopwatch.StartNew();
+
+            int[,] result = optimized
+                ? DoubleColumnOptimized(matrix)
+                : DoubleColumn(matrix);
+
+            sw.Stop();
+
+            OriginalBox.Text = optimized
+                ? MatrixToStringOptimized(matrix)
+                : MatrixToString(matrix);
+
+            ResultBox.Text = optimized
+                ? MatrixToStringOptimized(result)
+                : MatrixToString(result);
+
+            TimeText.Text =
+                $"Время обработки: " +
+                $"{sw.Elapsed.TotalMilliseconds:F4} мс";
+        }
+
+        private void Benchmark_Click(
+            object sender, RoutedEventArgs e)
+        {
+            int[,] matrix = GenerateMatrix(100, 100);
+
+            bool optimized =
+                OptimizedBox.IsChecked == true;
+
+            // Предварительный прогрев
+            DoubleColumn(matrix);
+            DoubleColumnOptimized(matrix);
+            MatrixToString(matrix);
+            MatrixToStringOptimized(matrix);
+
+            Stopwatch sw = Stopwatch.StartNew();
+
+            long memoryBefore =
+                GC.GetAllocatedBytesForCurrentThread();
+
+            for (int i = 0; i < 50; i++)
+            {
+                int[,] result = optimized
+                    ? DoubleColumnOptimized(matrix)
+                    : DoubleColumn(matrix);
+
+                string text = optimized
+                    ? MatrixToStringOptimized(result)
+                    : MatrixToString(result);
+            }
+
+            long memoryAfter =
+                GC.GetAllocatedBytesForCurrentThread();
+
+            sw.Stop();
+
+            TimeText.Text =
+                $"Время: {sw.Elapsed.TotalMilliseconds:F2} мс\n" +
+                $"Выделено памяти: " +
+                $"{(memoryAfter - memoryBefore) / 1024.0:F2} КБ";
+        }
+    }
+}
